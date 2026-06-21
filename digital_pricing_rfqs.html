@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Pricing - RFQ Portal</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a', // Dark blue
+                        secondary: '#3b82f6', // Light blue
+                        accent: '#f59e0b', // Amber/Orange
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+
+        /* Smooth transition for table rows */
+        .rfq-row {
+            transition: all 0.2s ease-in-out;
+        }
+        .rfq-row:hover {
+            background-color: #eff6ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="text-gray-800 antialiased h-screen flex flex-col">
+
+    <nav class="bg-primary text-white shadow-md z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa-solid fa-cube text-2xl mr-3 text-secondary"></i>
+                    <span class="font-bold text-xl tracking-wide">Digital Pricing</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="relative hidden md:block">
+                        <i class="fa-solid fa-bell text-gray-300 hover:text-white cursor-pointer"></i>
+                        <span class="absolute top-0 right-0 -mt-1 -mr-1 flex h-3 w-3">
+                          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75"></span>
+                          <span class="relative inline-flex rounded-full h-3 w-3 bg-accent"></span>
+                        </span>
+                    </div>
+                    <div class="flex items-center space-x-2 border-l border-blue-800 pl-4 ml-4">
+                        <div class="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-sm font-bold">
+                            U
+                        </div>
+                        <span class="text-sm font-medium hidden sm:block">Usuario Compras</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 sm:p-6 lg:p-8 overflow-auto">
+        <div class="max-w-7xl mx-auto">
+            
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 space-y-4 sm:space-y-0">
+                <div>
+                    <h1 class="text-2xl font-bold text-gray-900">Portal de Peticiones (RFQs)</h1>
+                    <p class="text-sm text-gray-500 mt-1">Gestiona las solicitudes de precio y plazos de entrega.</p>
+                </div>
+                <div class="flex space-x-3 w-full sm:w-auto">
+                     <button class="bg-white border border-gray-300 text-gray-700 px-4 py-2 rounded-md shadow-sm text-sm font-medium hover:bg-gray-50 transition-colors w-full sm:w-auto flex justify-center items-center">
+                        <i class="fa-solid fa-filter mr-2"></i> Filtrar
+                    </button>
+                    <button class="bg-primary text-white px-4 py-2 rounded-md shadow-sm text-sm font-medium hover:bg-blue-800 transition-colors w-full sm:w-auto flex justify-center items-center">
+                        <i class="fa-solid fa-plus mr-2"></i> Nueva RFQ
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-t-lg border-b border-gray-200 p-4 flex items-center shadow-sm">
+                <div class="relative w-full max-w-md">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-search text-gray-400"></i>
+                    </div>
+                    <input type="text" id="searchInput" placeholder="Buscar por ID de RFQ o Material..." class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:border-secondary focus:ring-1 focus:ring-secondary sm:text-sm transition-colors">
+                </div>
+                <div class="ml-4 text-sm text-gray-500">
+                    <span id="rfqCount">8</span> resultados encontrados
+                </div>
+            </div>
+
+            <div class="bg-white shadow-sm rounded-b-lg overflow-hidden border border-gray-200 border-t-0">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    ID RFQ
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Material / Componente
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Cantidad
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Cliente
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Estado
+                                </th>
+                                <th scope="col" class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                    Acciones
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody id="rfqTableBody" class="bg-white divide-y divide-gray-200">
+                            <!-- Rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                <div class="flex items-start">
+                    <div class="flex-shrink-0">
+                        <i class="fa-solid fa-circle-info text-blue-400 mt-0.5"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-blue-800">Información para Integración HTTP (n8n)</h3>
+                        <div class="mt-2 text-sm text-blue-700">
+                            <p>Esta interfaz simula tu plataforma visual. Para conectar n8n y extraer estos datos mediante un nodo HTTP Request, la aplicación expone los datos en formato JSON a través del objeto <code>window.rfqDatabase</code>. En un entorno real, usarías la URL de la API de esta plataforma.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // 1. Defining the data source (simulating the hidden database)
+        // This is exactly the data from your Google Sheet
+        const rfqDatabase = [
+            { id: "RFQ-101", material: "Aeroshell", cantidad: 50, cliente: "FAF", estado: "Pendiente" },
+            { id: "RFQ-102", material: "Sellante", cantidad: 120, cliente: "FAR", estado: "Pendiente" },
+            { id: "RFQ-103", material: "Coating", cantidad: 10, cliente: "FAC", estado: "Pendiente" },
+            { id: "RFQ-104", material: "Grasa", cantidad: 7, cliente: "UAR", estado: "Pendiente" },
+            { id: "RFQ-105", material: "Silicona", cantidad: 15, cliente: "UIR", estado: "Pendiente" },
+            { id: "RFQ-106", material: "Spray", cantidad: 40, cliente: "FIR", estado: "Pendiente" },
+            { id: "RFQ-107", material: "Cinta", cantidad: 26, cliente: "FOR", estado: "Pendiente" },
+            { id: "RFQ-108", material: "Annticorrsivo", cantidad: 33, cliente: "FUR", estado: "Pendiente" } // Note: Kept original spelling from sheet
+        ];
+
+        // Making it accessible globally to simulate an API response if needed
+        window.rfqDatabase = rfqDatabase;
+
+        // 2. DOM Elements
+        const tableBody = document.getElementById('rfqTableBody');
+        const searchInput = document.getElementById('searchInput');
+        const rfqCountSpan = document.getElementById('rfqCount');
+
+        // 3. Helper function to determine badge color based on state
+        function getStateBadgeColor(estado) {
+            if (estado.toLowerCase() === 'pendiente') {
+                return 'bg-yellow-100 text-yellow-800 border-yellow-200';
+            } else if (estado.toLowerCase() === 'completado') {
+                return 'bg-green-100 text-green-800 border-green-200';
+            }
+            return 'bg-gray-100 text-gray-800 border-gray-200';
+        }
+
+        // 4. Function to render the table rows
+        function renderTable(data) {
+            tableBody.innerHTML = ''; // Clear existing rows
+            rfqCountSpan.textContent = data.length;
+
+            if (data.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="px-6 py-8 text-center text-sm text-gray-500">
+                            No se encontraron RFQs que coincidan con la búsqueda.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            data.forEach(rfq => {
+                const tr = document.createElement('tr');
+                tr.className = 'rfq-row';
+                tr.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-bold text-primary">${rfq.id}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${rfq.material}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-500">${rfq.cantidad} ud.</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <i class="fa-regular fa-building text-gray-400 mr-2"></i>
+                            <div class="text-sm text-gray-900">${rfq.cliente}</div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full border ${getStateBadgeColor(rfq.estado)}">
+                            ${rfq.estado}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                        <button class="text-secondary hover:text-primary transition-colors focus:outline-none" title="Ver detalles">
+                            <i class="fa-solid fa-eye mr-3"></i>
+                        </button>
+                        <button class="text-gray-400 hover:text-accent transition-colors focus:outline-none" title="Enviar a Proveedor">
+                            <i class="fa-solid fa-paper-plane"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        // 5. Implementing search functionality
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredData = rfqDatabase.filter(rfq => 
+                rfq.id.toLowerCase().includes(searchTerm) || 
+                rfq.material.toLowerCase().includes(searchTerm) ||
+                rfq.cliente.toLowerCase().includes(searchTerm)
+            );
+            renderTable(filteredData);
+        });
+
+        // 6. Initial render on page load
+        window.onload = function() {
+            renderTable(rfqDatabase);
+        };
+    </script>
+</body>
+</html>
